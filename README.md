@@ -1,36 +1,64 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SR PHOTOGRAPHIE - Portfolio Platform
 
-## Getting Started
+Une plateforme de portfolio moderne et dynamique pour photographe professionnel, construite avec **Next.js** et **AWS Amplify Gen 2**. Ce projet intègre une architecture serverless complète avec un pipeline CI/CD automatisé pour la gestion des coûts et le déploiement continu.
 
-First, run the development server:
+## 🏗 Architecture Technique
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+### Vue d'ensemble
+L'application utilise une architecture Jamstack moderne hébergée sur AWS.
+- **Frontend** : Next.js (Server Side Rendering & Static Generation).
+- **Backend** : AWS Amplify Gen 2 (Infrastructure as Code via CDK).
+- **Data** : API GraphQL (AppSync) connectée à une base NoSQL (DynamoDB).
+- **Storage** : S3 pour le stockage des photos haute résolution.
+- **Auth** : Amazon Cognito pour l'administration.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 🛠 Stack Technologique
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Couche | Technologie | Description |
+|--------|-------------|-------------|
+| **Frontend** | [Next.js 14](https://nextjs.org/) | App Router, React Server Components. |
+| **Langage** | [TypeScript](https://www.typescriptlang.org/) | Typage statique robuste. |
+| **Style** | [Tailwind CSS](https://tailwindcss.com/) | Design Utility-first et Responsive. |
+| **Icons** | [Lucide React](https://lucide.dev/) | Bibliothèque d'icônes légère. |
+| **Cloud** | [AWS Amplify Gen 2](https://docs.amplify.aws/) | Framework Fullstack & Hébergement. |
+| **Infra as Code** | [AWS CDK](https://aws.amazon.com/cdk/) | Définition de l'infrastructure en TypeScript. |
+| **API** | AWS AppSync | API GraphQL temps réel et sécurisée. |
+| **Database** | Amazon DynamoDB | Base de données NoSQL serverless. |
+| **CI/CD** | GitHub Actions | Pipelines d'automatisation. |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
+## 🚀 DevOps & CI/CD Pipelines
 
-To learn more about Next.js, take a look at the following resources:
+Ce projet utilise une approche **GitOps** avancée pour gérer le cycle de vie de l'application et **optimiser les coûts cloud**.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### 1. Authentification Sécurisée (OIDC)
+Plus de clés d'accès longue durée. GitHub Actions s'authentifie directement auprès d'AWS via **OpenID Connect (OIDC)** en assumant un rôle IAM spécifique (`GitHubDeployRole`) avec des permissions de moindre privilège.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### 2. Workflows GitHub Actions
 
-## Deploy on Vercel
+#### 🔄 Pipeline : `CI/CD Production` (`ci-cd.yml`)
+- **Déclencheur :** Push sur la branche `main`.
+- **Actions :**
+  1.  **Build & Lint :** Vérifie la qualité du code.
+  2.  **Generate Config :** Génère les fichiers de configuration Amplify nécessaires.
+  3.  **Deploy :** Déploie automatiquement les mises à jour sur l'environnement de production AWS.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+#### 💰 Pipeline : `Manage AWS Resources` (`aws-resources.yml`)
+Ce workflow manuel permet de contrôler les coûts de l'infrastructure "On-Demand".
+- **Déclencheur :** Manuel (`workflow_dispatch`).
+- **Options :**
+  - **`destroy`** : Supprime TOUTES les ressources AWS (Compute, Database, Storage S3) pour arrêter la facturation. *Note: Les buckets S3 sont configurés avec `RemovalPolicy.DESTROY` pour assurer un nettoyage total.*
+  - **`deploy`** : Reconstruit l'infrastructure complète à partir de zéro en quelques minutes.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
+
+## 📂 Structure des Données (Schema)
+
+Le modèle de données (`amplify/data/resource.ts`) est conçu pour gérer à la fois le contenu du site et les galeries clients.
+
+- **`SiteConfig`** : Configuration dynamique des textes (Hero, About, Contact).
+- **`PortfolioSection`** : Gestion des catégories de services (Mariage, Corporate, etc.).
+- **`Album`** : Galeries photos. Supporte les albums publics (Portfolio) et privés (Clients avec mot de passe).
+- **`Photo`** : Entités photos liées aux albums, stockées sur S3.
+
