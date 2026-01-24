@@ -27,6 +27,10 @@ jobs:
       - name: Install Dependencies
         run: npm ci
 
+      - name: Create dummy amplify_outputs.json
+        run: |
+          echo '{"auth": {"user_pool_id": "xx", "aws_region": "ca-central-1", "user_pool_client_id": "xx"}, "data": {"url": "https://example.com", "aws_region": "ca-central-1", "api_key": "da2-fake", "default_authorization_type": "API_KEY", "authorization_types": ["API_KEY"]}}' > amplify_outputs.json
+
       - name: Lint Check
         run: npm run lint
 
