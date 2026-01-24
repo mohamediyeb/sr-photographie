@@ -61,5 +61,12 @@ jobs:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           aws-region: ca-central-1
 
+      - name: Bootstrap CDK
+        run: |
+          # Récupérer l'ID du compte
+          ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+          # Lancer le bootstrap
+          npx aws-cdk bootstrap aws://$ACCOUNT_ID/ca-central-1
+
       - name: Deploy to Amplify
-        run: npx ampx pipeline-deploy --branch main --app-id ${{ secrets.AMPLIFY_APP_ID }}
+        run: npx ampx pipeline-deploy --branch main --app-id ${{ secrets.AMPLIFY_APP_ID }} --debug
