@@ -37,18 +37,15 @@ jobs:
           aws-region: ca-central-1
 
       - name: Install Dependencies
-        working-directory: ./site
         run: npm ci
 
       - name: Deploy Resources
         if: ${{ inputs.action == 'deploy' }}
-        working-directory: ./site
         run: |
           npx ampx pipeline-deploy --branch ${{ github.ref_name }} --app-id ${{ secrets.AMPLIFY_APP_ID }}
 
       - name: Destroy Resources
         if: ${{ inputs.action == 'destroy' }}
-        working-directory: ./site
         run: |
           echo "Destroying resources for branch ${{ github.ref_name }}..."
           # Note: Amplify Gen 2 doesn't have a direct 'destroy' command for pipeline deployments in the CLI yet.
